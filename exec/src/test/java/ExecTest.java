@@ -36,6 +36,19 @@ public class ExecTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"x64,x86_64", "arm,aarch64"})
+    public void testAppImageConfig(String arch, String targetArch) throws IOException {
+        Properties properties = new Properties();
+        try (var reader = Files.newBufferedReader(Path.of("../config/linux-" + arch + "-appimage.properties"))) {
+            properties.load(reader);
+        }
+        assertEquals("linux-appimage", properties.getProperty("package.type"));
+        assertEquals(targetArch, properties.getProperty("package.arch"));
+        assertEquals("cache/appimagetool-x86_64.AppImage", properties.getProperty("package.appimage.tool"));
+        assertFalse(properties.containsKey("package.appimage.version"));
+    }
+
+    @ParameterizedTest
     @CsvSource({
         "linux,X64,deb",
         "linux,X64,rpm",

@@ -17,6 +17,10 @@ workflow is triggered manually from the `Actions/Build` page using the
 The workflow uses the `Exec.java` single source file to download and verify the
 required packages, as well as to configure and execute NBPackage.
 
+For local Linux AppImage builds, place the x86_64 appimagetool 1.9.1 executable
+at `cache/appimagetool-x86_64.AppImage`. Both target architectures use this tool
+on an x86_64 host; set `APPIMAGE_EXTRACT_AND_RUN=1` if FUSE is unavailable.
+
 At the end of the workflow run, each built installer can be found in a zip file
 on the workflow output page.
 

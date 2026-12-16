@@ -54,9 +54,17 @@ jobs:
         run: |
           sudo apt update
           sudo apt install rpm
+      - name: Install AppImage tool
+        if: ${{ inputs.package-type == 'appimage' }}
+        run: |
+          mkdir -p cache
+          curl --fail --location --retry 3 -o cache/appimagetool-x86_64.AppImage https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  cache/appimagetool-x86_64.AppImage" | sha256sum --check
+          chmod +x cache/appimagetool-x86_64.AppImage
       - name: Build
         env:
           DPKG_DEB_COMPRESSOR_TYPE: xz
+          APPIMAGE_EXTRACT_AND_RUN: '1'
           NETBEANS_PROPERTIES: ${{inputs.netbeans-properties}}
           JDK_PROPERTIES: ${{inputs.jdk-properties}}
         run: java Exec.java build linux ${{inputs.arch}} ${{inputs.package-type}}
@@ -66,12 +74,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: ./dist
         run: |
-          gh release upload ${{ inputs.github-release }} --clobber *.${{inputs.package-type}}
+          gh release upload ${{ inputs.github-release }} --clobber *.${{ inputs.package-type == 'appimage' && 'AppImage' || inputs.package-type }}
       - name: Upload to workflow
         if: ${{! inputs.github-release }}
         uses: actions/upload-artifact@v7
         with: 
           name: linux-${{inputs.package-type}}-${{inputs.arch}}
           path: |
-            dist/*.${{inputs.package-type}}
-            dist/*.${{inputs.package-type}}.sha
+            dist/*.${{ inputs.package-type == 'appimage' && 'AppImage' || inputs.package-type }}
+            dist/*.${{ inputs.package-type == 'appimage' && 'AppImage' || inputs.package-type }}.sha256
